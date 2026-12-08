@@ -30,3 +30,11 @@ A Laravel web application built for **6CS056 Advanced Full Stack Development**, 
 1. **Switch to the `Workshop5` branch:**
    ```bash
    git checkout Workshop5
+
+Install dependencies & configure environment:
+
+Bash
+composer install
+cp .env.example .env
+php artisan key:generate
+(Update DB_DATABASE, DB_USERNAME, and DB_PASSWORD in .env to match your local MySQL configuration.)
