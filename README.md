@@ -1,77 +1,32 @@
-# Training Institute Management System — Workshop 4
+# Training Institute Management System — Workshop 5
 
-A Laravel web application built for **6CS056 Advanced Full Stack Development**, implementing session-based authentication, route protection middleware, role-based access control (`user` vs. `admin`), database seeding, and Gate-based ownership authorization.
+A Laravel web application built for **6CS056 Advanced Full Stack Development**, extending the session-authenticated, role-based system from Workshop 4 with asynchronous **Fetch API** live search, **350ms input debouncing**, **`AbortController`** request cancellation, and **server-side pagination**.
 
 ---
 
-## Features Implemented (Workshop 4)
+## Features Implemented (Workshop 5)
 
-* **Authentication System (`AuthController`):**
-  * User registration (`/register`) with server-side validation (`unique:users,email`, `min:8`, `confirmed`) and automatic login upon account creation.
-  * User login (`/login`) with credential verification, generic error messaging to prevent user enumeration, and session ID regeneration (`$request->session()->regenerate()`).
-  * Secure logout (`POST /logout`) with session invalidation and CSRF token regeneration.
-* **Route Protection Middleware:**
-  * `guest` middleware restricts `/login` and `/register` to unauthenticated visitors.
-  * `auth` middleware restricts `/courses`, `/students`, and `/logout` to authenticated users.
-* **Dynamic Navigation (`@auth` / `@guest`):**
-  * Unauthenticated visitors see **Login** and **Register** links.
-  * Authenticated users see **Courses**, **Students**, and a **Log Out** form button.
-* **Role-Based Access Control & Database Seeding:**
-  * Added a `role` column to the `users` table defaulting to `'user'`, excluded from mass assignment (`$fillable`) to prevent privilege escalation during registration.
-  * Created `AdminSeeder` to provision the default administrator account (`admin@example.com`).
-* **Course Ownership & Gate Authorization:**
-  * Linked `courses` to `users` via a `user_id` foreign key (`cascadeOnDelete`).
-  * Regular users only view and manage courses they created.
-  * Defined the `manage-course` Gate in `AppServiceProvider` to enforce ownership checks on `show`, `edit`, `update`, and `destroy` actions, while granting administrators (`role === 'admin'`) full visibility and management access across all courses.
+- **Layout CSRF Meta Token (`app.blade.php`):**
+  - Added `<meta name="csrf-token" content="{{ csrf_token() }}">` to the main layout `<head>` so dynamically rendered Fetch rows attach valid CSRF tokens to `DELETE` action forms without triggering `419 Page Expired` errors.
+- **Static JSON Route Ordering (`routes/web.php`):**
+  - Registered `GET /courses/search` (`courses.search`) and `GET /students/data` (`students.data`) **above** `Route::resource(...)` inside the `auth` middleware group so Laravel resolves static JSON endpoints prior to wildcard `{course}` and `{student}` route parameters.
+- **Role-Scoped Course Live Search (`CourseController::search`):**
+  - Implemented a JSON search endpoint (`GET /courses/search?search=...`) that filters courses by course name while preserving Workshop 4 RBAC.
+  - Administrators (`role === 'admin'`) search across all courses with eager-loaded owner details (`with('user')`), whereas regular users (`role === 'user'`) search strictly within courses they created.
+- **Debounced Course Fetch Client & `AbortController` (`course/list.blade.php`):**
+  - Replaced full-page search reloads with an asynchronous Fetch API client using a **350ms `setTimeout` debounce** on `#course-search`.
+  - Instantiated a fresh `AbortController` prior to every Fetch request to cancel superseded in-flight HTTP calls cleanly and eliminate out-of-order race conditions.
+- **Decoupled Student View & Server-Side Paginated JSON API (`StudentController::index` & `data`):**
+  - Simplified `StudentController::index()` to return only the `student.list` Blade shell with zero database queries.
+  - Implemented `StudentController::data()` (`GET /students/data?page=...&search=...`) using server-side `skip()` and `take()` (10 records per page), name/email filtering, and `current_page` / `last_page` boundary metadata.
+- **Dynamic Student Pagination & Search UI (`student/list.blade.php`):**
+  - Fetches Page 1 asynchronously on `DOMContentLoaded` and renders rows, action buttons, and pagination states dynamically without page reloads.
+  - Updates `Previous` and `Next` button disabled states at page boundaries, resets pagination to Page 1 whenever search input changes, and handles `AbortError` and HTTP failures gracefully.
 
 ---
 
 ## Setup & Installation
 
-1. **Switch to the `Workshop4` branch:**
+1. **Switch to the `Workshop5` branch:**
    ```bash
-   git checkout Workshop4
-   ```
-
-2. **Install dependencies & configure environment:**
-   ```bash
-   composer install
-   cp .env.example .env
-   php artisan key:generate
-   ```
-   *(Update `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in `.env` to match your local MySQL configuration.)*
-
-3. **Run migrations and seed the Admin account:**
-   ```bash
-   php artisan migrate
-   php artisan db:seed
-   ```
-
-4. **Start the development server:**
-   ```bash
-   php artisan serve
-   ```
-   Open `http://127.0.0.1:8000` in your browser.
-
----
-
-## Seeded Administrator Credentials
-
-| Role | Name | Email | Password |
-| :--- | :--- | :--- | :--- |
-| `admin` | Admin | `admin@example.com` | `Admin@123` |
-
-*(Any account created through `/register` is automatically assigned the `user` role.)*
-
----
-
-## Project Structure Highlights
-
-* `app/Http/Controllers/AuthController.php` — Registration, login, and logout handlers.
-* `app/Http/Controllers/CourseController.php` — Owner-scoped course listing, creation, and Gate authorization checks.
-* `app/Providers/AppServiceProvider.php` — `manage-course` Gate definition.
-* `app/Models/User.php` & `app/Models/Course.php` — `hasMany` and `belongsTo` Eloquent relationships.
-* `database/migrations/` — Migrations adding `role` to `users` and `user_id` foreign key to `courses`.
-* `database/seeders/AdminSeeder.php` — Seeds the default administrator user.
-* `resources/views/auth/` — `login.blade.php` and `register.blade.php` views.
-* `routes/web.php` — Route definitions grouped under `guest` and `auth` middleware.
+   git checkout Workshop5
