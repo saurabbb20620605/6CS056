@@ -67,9 +67,7 @@ class StudentController extends Controller
 
     public function edit(Student $student)
     {
-        return view('student.edit', [
-            'student' => $student,
-        ]);
+        return view('student.edit', compact('student'));
     }
 
     public function update(Request $request, Student $student)
