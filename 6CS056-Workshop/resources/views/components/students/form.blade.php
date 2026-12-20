@@ -1,6 +1,6 @@
 @props(['student'])
 
-<div class="form-grid">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
     <x-form-input name="name" label="Full Name" placeholder="e.g. Aarav Sharma" :value="$student->name" />
     <x-form-input name="email" label="Email Address" type="email" placeholder="e.g. aarav@example.com" :value="$student->email" />
     <x-form-input name="phone" label="Phone Number" placeholder="e.g. 9841000000" :value="$student->phone" />
