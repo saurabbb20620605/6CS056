@@ -1,78 +1,95 @@
 <x-layouts.app title="Courses">
-    <div class="page-header">
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="page-title">Courses</h1>
-            <p class="page-subtitle">Manage training programs, duration, fees, and enrollment status.</p>
+            <h1 class="text-2xl font-semibold tracking-tight text-zinc-950">Courses</h1>
+            <p class="mt-1 text-sm text-zinc-500">Manage training programs, duration, fees, and enrollment status.</p>
         </div>
-        <a href="{{ route('courses.create') }}" class="btn btn-primary">+ Create Course</a>
+        <a href="{{ route('courses.create') }}" class="inline-flex items-center justify-center rounded-lg bg-zinc-950 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-orange-600 transition-colors whitespace-nowrap">
+            + Create Course
+        </a>
     </div>
 
     <x-alert />
 
-    <div class="form-group" style="max-width: 380px; margin-bottom: 1.25rem;">
-        <label for="course-search">Search Courses</label>
-        <input
-            type="search"
-            id="course-search"
-            class="form-control"
-            placeholder="Search by course name..."
-            autocomplete="off"
-        >
-    </div>
+    <div class="overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs">
+        <div class="border-b border-zinc-100 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="relative w-full max-w-sm">
+                <label for="course-search" class="sr-only">Search Courses</label>
+                <input
+                    type="search"
+                    id="course-search"
+                    class="block w-full rounded-lg border border-zinc-200 bg-zinc-50/70 px-3.5 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:bg-white focus:border-orange-500 focus:outline-none focus:ring-4 focus:ring-orange-100"
+                    placeholder="Search courses by name..."
+                    autocomplete="off"
+                >
+            </div>
+            <span class="text-xs font-medium text-zinc-400">Live search enabled</span>
+        </div>
 
-    <div class="card">
-        <div class="table-wrapper">
-            <table>
-                <thead>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[680px] text-left text-sm">
+                <thead class="border-b border-zinc-100 bg-zinc-50/70">
                     <tr>
-                        <th>ID</th>
-                        <th>Course Name</th>
+                        <th class="px-5 py-3 text-xs font-medium text-zinc-500">ID</th>
+                        <th class="px-5 py-3 text-xs font-medium text-zinc-500">Course</th>
                         @if(auth()->user()->role === 'admin')
-                            <th>Created By</th>
+                            <th class="px-5 py-3 text-xs font-medium text-zinc-500">Created By</th>
                         @endif
-                        <th>Duration</th>
-                        <th>Fee</th>
-                        <th>Difficulty</th>
-                        <th>Status</th>
-                        <th>Actions</th>
+                        <th class="px-5 py-3 text-xs font-medium text-zinc-500">Duration</th>
+                        <th class="px-5 py-3 text-xs font-medium text-zinc-500">Fee</th>
+                        <th class="px-5 py-3 text-xs font-medium text-zinc-500">Difficulty</th>
+                        <th class="px-5 py-3 text-xs font-medium text-zinc-500">Status</th>
+                        <th class="px-5 py-3 text-right text-xs font-medium text-zinc-500">Actions</th>
                     </tr>
                 </thead>
-                <tbody id="course-results">
+                <tbody id="course-results" class="divide-y divide-zinc-100">
                     @forelse($courses as $course)
-                        <tr>
-                            <td><span class="id-pill">#{{ $course->id }}</span></td>
-                            <td><strong>{{ $course->name }}</strong></td>
+                        <tr class="hover:bg-zinc-50/70 transition-colors">
+                            <td class="whitespace-nowrap px-5 py-3.5 font-mono text-xs text-zinc-400">#{{ $course->id }}</td>
+                            <td class="px-5 py-3.5 font-medium text-zinc-950">{{ $course->name }}</td>
                             @if(auth()->user()->role === 'admin')
-                                <td>
-                                    <span class="badge badge-active">{{ $course->user->name ?? 'Unknown' }}</span>
-                                    <div style="font-size: 0.78rem; color: var(--muted);">{{ $course->user->email ?? '' }}</div>
+                                <td class="whitespace-nowrap px-5 py-3.5">
+                                    <div class="text-sm font-medium text-zinc-800">{{ $course->user->name ?? 'Unknown' }}</div>
+                                    <div class="text-xs text-zinc-400">{{ $course->user->email ?? '' }}</div>
                                 </td>
                             @endif
-                            <td>{{ $course->duration }} {{ Str::plural('week', $course->duration) }}</td>
-                            <td>Rs. {{ number_format($course->fee, 2) }}</td>
-                            <td>
-                                <span class="badge badge-{{ strtolower($course->difficulty) }}">
+                            <td class="whitespace-nowrap px-5 py-3.5 text-zinc-600 tabular-nums">{{ $course->duration }} {{ Str::plural('week', $course->duration) }}</td>
+                            <td class="whitespace-nowrap px-5 py-3.5 font-medium text-zinc-900 tabular-nums">Rs. {{ number_format($course->fee, 2) }}</td>
+                            <td class="whitespace-nowrap px-5 py-3.5">
+                                @php
+                                    $diffClasses = match(strtolower($course->difficulty)) {
+                                        'easy' => 'bg-zinc-100 text-zinc-600',
+                                        'medium' => 'bg-orange-50 text-orange-700',
+                                        'hard' => 'bg-zinc-900 text-white',
+                                        default => 'bg-zinc-100 text-zinc-600',
+                                    };
+                                @endphp
+                                <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium {{ $diffClasses }}">
                                     {{ $course->difficulty }}
                                 </span>
                             </td>
-                            <td>
+                            <td class="whitespace-nowrap px-5 py-3.5">
                                 @if($course->is_active)
-                                    <span class="badge badge-active">Active</span>
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-orange-500"></span> Active
+                                    </span>
                                 @else
-                                    <span class="badge badge-inactive">Inactive</span>
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-zinc-300"></span> Inactive
+                                    </span>
                                 @endif
                             </td>
-                            <td>
-                                <div class="actions-group">
-                                    <a href="{{ route('courses.show', $course) }}" class="btn btn-secondary btn-sm">View</a>
-                                    <a href="{{ route('courses.edit', $course) }}" class="btn btn-secondary btn-sm">Edit</a>
+                            <td class="whitespace-nowrap px-5 py-3.5">
+                                <div class="flex items-center justify-end gap-1">
+                                    <a href="{{ route('courses.show', $course) }}" class="rounded-md px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 transition-colors">View</a>
+                                    <a href="{{ route('courses.edit', $course) }}" class="rounded-md px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 transition-colors">Edit</a>
                                     <x-delete-form :action="route('courses.destroy', $course)" />
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ auth()->user()->role === 'admin' ? 8 : 7 }}">No courses found.</td>
+                            <td colspan="{{ auth()->user()->role === 'admin' ? 8 : 7 }}" class="px-5 py-12 text-center text-sm text-zinc-400">No courses found.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -88,45 +105,47 @@
         let courseAbortController = null;
 
         function escapeHtml(value) {
-            return String(value ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+            return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function getDifficultyClasses(level) {
+            switch (String(level || '').toLowerCase()) {
+                case 'easy': return 'bg-zinc-100 text-zinc-600';
+                case 'medium': return 'bg-orange-50 text-orange-700';
+                case 'hard': return 'bg-zinc-900 text-white';
+                default: return 'bg-zinc-100 text-zinc-600';
+            }
         }
 
         function buildTableRow(course, isAdmin) {
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const weekLabel = Number(course.duration) === 1 ? 'week' : 'weeks';
-            const difficultyClass = String(course.difficulty || '').toLowerCase();
+            const difficultyClasses = getDifficultyClasses(course.difficulty);
             const statusBadge = course.is_active
-                ? '<span class="badge badge-active">Active</span>'
-                : '<span class="badge badge-inactive">Inactive</span>';
+                ? '<span class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700"><span class="h-1.5 w-1.5 rounded-full bg-orange-500"></span> Active</span>'
+                : '<span class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400"><span class="h-1.5 w-1.5 rounded-full bg-zinc-300"></span> Inactive</span>';
 
             const ownerCell = isAdmin
-                ? `<td>
-                        <span class="badge badge-active">${escapeHtml(course.user?.name || 'Unknown')}</span>
-                        <div style="font-size: 0.78rem; color: var(--muted);">${escapeHtml(course.user?.email || '')}</div>
-                   </td>`
+                ? `<td class="whitespace-nowrap px-5 py-3.5"><div class="text-sm font-medium text-zinc-800">${escapeHtml(course.user?.name || 'Unknown')}</div><div class="text-xs text-zinc-400">${escapeHtml(course.user?.email || '')}</div></td>`
                 : '';
 
             return `
-                <tr>
-                    <td><span class="id-pill">#${course.id}</span></td>
-                    <td><strong>${escapeHtml(course.name)}</strong></td>
+                <tr class="hover:bg-zinc-50/70 transition-colors">
+                    <td class="whitespace-nowrap px-5 py-3.5 font-mono text-xs text-zinc-400">#${course.id}</td>
+                    <td class="px-5 py-3.5 font-medium text-zinc-950">${escapeHtml(course.name)}</td>
                     ${ownerCell}
-                    <td>${course.duration} ${weekLabel}</td>
-                    <td>Rs. ${Number(course.fee).toFixed(2)}</td>
-                    <td><span class="badge badge-${difficultyClass}">${escapeHtml(course.difficulty)}</span></td>
-                    <td>${statusBadge}</td>
-                    <td>
-                        <div class="actions-group">
-                            <a href="/courses/${course.id}" class="btn btn-secondary btn-sm">View</a>
-                            <a href="/courses/${course.id}/edit" class="btn btn-secondary btn-sm">Edit</a>
-                            <form action="/courses/${course.id}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this record?')">
+                    <td class="whitespace-nowrap px-5 py-3.5 text-zinc-600 tabular-nums">${course.duration} ${weekLabel}</td>
+                    <td class="whitespace-nowrap px-5 py-3.5 font-medium text-zinc-900 tabular-nums">Rs. ${Number(course.fee).toFixed(2)}</td>
+                    <td class="whitespace-nowrap px-5 py-3.5"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${difficultyClasses}">${escapeHtml(course.difficulty)}</span></td>
+                    <td class="whitespace-nowrap px-5 py-3.5">${statusBadge}</td>
+                    <td class="whitespace-nowrap px-5 py-3.5">
+                        <div class="flex items-center justify-end gap-1">
+                            <a href="/courses/${course.id}" class="rounded-md px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 transition-colors">View</a>
+                            <a href="/courses/${course.id}/edit" class="rounded-md px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 transition-colors">Edit</a>
+                            <form action="/courses/${course.id}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this record?')">
                                 <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
                                 <input type="hidden" name="_method" value="DELETE">
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                <button type="submit" class="cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors whitespace-nowrap">Delete</button>
                             </form>
                         </div>
                     </td>
@@ -135,56 +154,30 @@
         }
 
         async function searchCourses(search) {
-            if (courseAbortController) {
-                console.log('[Course Search] Aborting previous in-flight request');
-                courseAbortController.abort();
-            }
+            if (courseAbortController) courseAbortController.abort();
             courseAbortController = new AbortController();
-
-            const params = new URLSearchParams({ search });
-            const url = `/courses/search?${params.toString()}`;
-            console.log('[Course Search] Fetching:', url);
-
+            const url = `/courses/search?${new URLSearchParams({ search }).toString()}`;
             try {
-                const response = await fetch(url, {
-                    headers: { 'Accept': 'application/json' },
-                    signal: courseAbortController.signal,
-                });
-
-                if (!response.ok) {
-                    throw new Error(`HTTP error! Status: ${response.status}`);
-                }
-
+                const response = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: courseAbortController.signal });
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
                 const data = await response.json();
-                console.log('[Course Search] Response:', data);
-
                 const colSpan = data.is_admin ? 8 : 7;
-
                 if (!data.courses || data.courses.length === 0) {
-                    courseResults.innerHTML = `<tr><td colspan="${colSpan}">No courses found.</td></tr>`;
+                    courseResults.innerHTML = `<tr><td colspan="${colSpan}" class="px-5 py-12 text-center text-sm text-zinc-400">No courses found.</td></tr>`;
                     return;
                 }
-
-                courseResults.innerHTML = data.courses
-                    .map(course => buildTableRow(course, data.is_admin))
-                    .join('');
+                courseResults.innerHTML = data.courses.map(course => buildTableRow(course, data.is_admin)).join('');
             } catch (error) {
-                if (error.name === 'AbortError') {
-                    console.log('[Course Search] Request aborted');
-                    return;
-                }
-                console.error('[Course Search] Error:', error);
+                if (error.name === 'AbortError') return;
                 const colSpan = isAdminUser ? 8 : 7;
-                courseResults.innerHTML = `<tr><td colspan="${colSpan}" style="color: #dc2626;">Failed to load courses. Please try again.</td></tr>`;
+                courseResults.innerHTML = `<tr><td colspan="${colSpan}" class="px-5 py-8 text-center text-sm text-red-600">Failed to load courses. Please try again.</td></tr>`;
             }
         }
 
         searchInput.addEventListener('input', function () {
             clearTimeout(searchTimeout);
             const term = this.value;
-            searchTimeout = setTimeout(() => {
-                searchCourses(term);
-            }, 350);
+            searchTimeout = setTimeout(() => searchCourses(term), 350);
         });
     </script>
 </x-layouts.app>
